@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "plugin-workbench",
+  "version": "0.1.0",
+  "description": "Create, review, and validate plugins for a repository-backed Codex marketplace.",
+  "extensions": {
+    "com.openai": {
+      "interface": {
+        "displayName": "Plugin Workbench",
+        "shortDescription": "Создание и проверка плагинов Codex",
+        "longDescription": "Подготавливает манифест, skill и структуру пакета. Проверяет публикацию в каталоге.",
+        "category": "Developer Tools"
+      }
+    }
+  }
+}

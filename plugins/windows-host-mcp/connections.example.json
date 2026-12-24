@@ -1,0 +1,71 @@
+{
+  "postgresql": {
+    "engine": "postgresql",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 5432,
+    "database": "postgres",
+    "username": "",
+    "password_env": "HOST_MCP_POSTGRESQL_PASSWORD"
+  },
+  "mysql": {
+    "engine": "mysql",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 3306,
+    "database": "mysql",
+    "username": "",
+    "password_env": "HOST_MCP_MYSQL_PASSWORD"
+  },
+  "mariadb": {
+    "engine": "mariadb",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 3306,
+    "database": "mysql",
+    "username": "",
+    "password_env": "HOST_MCP_MARIADB_PASSWORD"
+  },
+  "mssql": {
+    "engine": "mssql",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 1433,
+    "database": "master",
+    "username": "",
+    "password_env": "HOST_MCP_MSSQL_PASSWORD"
+  },
+  "oracle": {
+    "engine": "oracle",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 1521,
+    "database": "FREEPDB1",
+    "username": "",
+    "password_env": "HOST_MCP_ORACLE_PASSWORD"
+  },
+  "mongodb": {
+    "engine": "mongodb",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 27017,
+    "database": "app",
+    "username": "",
+    "password_env": "HOST_MCP_MONGODB_PASSWORD",
+    "auth_source": "admin"
+  },
+  "redis": {
+    "engine": "redis",
+    "enabled": false,
+    "host": "127.0.0.1",
+    "port": 6379,
+    "database": 0,
+    "username": "",
+    "password_env": "HOST_MCP_REDIS_PASSWORD"
+  },
+  "sqlite": {
+    "engine": "sqlite",
+    "enabled": false,
+    "path": "local.db"
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "name": "windows-host-mcp",
+  "version": "0.1.0",
+  "description": "Set up and use local Windows shell, Docker, and database tools in Codex.",
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Windows Host MCP",
+    "shortDescription": "PowerShell, CMD, Docker и БД в Codex",
+    "longDescription": "Локальные инструменты для Windows. Установите Windows Host MCP из GitHub Releases. Команды требуют подтверждения в сеансе Windows.",
+    "category": "Developer Tools"
+  }
+}
