@@ -1,0 +1,6 @@
+{
+  "name": "windows-host-mcp",
+  "version": "0.1.0",
+  "description": "Set up and use local Windows shell, Docker, and database tools in Codex.",
+  "skills": "./skills/"
+}
