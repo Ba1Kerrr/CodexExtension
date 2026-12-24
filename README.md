@@ -1,49 +1,61 @@
 # CodexExtension
 
-Каталог расширений для Codex. Стабильная ветка — `main`, ветка разработки — `dev`.
+Каталог расширений для Codex. Список хранится в GitHub, карточки открываются в приложении в разделе Plugins, источник `codex-extension`.
 
-## Каталог в Codex
+## Подключить на Windows
 
-```powershell
-codex plugin marketplace add Ba1Kerrr/CodexExtension --ref dev
-```
-
-Перезапустите приложение и выберите источник `codex-extension` в разделе Plugins. В каталоге доступны Windows Host MCP и Plugin Workbench. Чтобы обновить локальный список вручную, выполните `codex plugin marketplace upgrade codex-extension`.
-
-Для автообновления на Windows один раз выполните из корня репозитория:
+В PowerShell с установленным Codex CLI выполните:
 
 ```powershell
-.\catalog\Connect-Catalog.ps1 -EnableAutoSync
+codex plugin marketplace add Ba1Kerrr/CodexExtension --ref main
 ```
 
-Скрипт добавляет источник и задачу планировщика текущего пользователя. Обновление выполняется при входе в Windows и ежедневно в 09:00. Чтобы убрать задачу, используйте `-DisableAutoSync`. Параметр `-Branch main` подключает стабильную ветку после публикации каталога в ней.
+Перезапустите приложение, откройте Plugins и выберите источник `codex-extension`. В каталоге доступны Windows Host MCP для работы с локальными инструментами и Plugin Workbench для подготовки своих плагинов. Для версии в разработке замените `main` на `dev`.
 
-GitHub Actions пересобирает список после изменений в `plugins/` и публикует обновлённый манифест в той же ветке. Используются стандартные GitHub-раннеры публичного репозитория. Сайт, отдельный сервер и база данных для каталога не нужны. [Лимиты GitHub Actions](https://docs.github.com/en/actions/concepts/billing-and-usage)
+Windows Host MCP требует отдельного [установщика Windows x64](https://github.com/Ba1Kerrr/CodexExtension/releases). Он включает Python и зависимости, создаёт ярлыки и регистрирует локальные инструменты для PowerShell, CMD, Docker и баз данных. [Настройка Windows Host MCP](plugins/windows-host-mcp/README.md)
 
-[Как добавить плагин](docs/plugins.md).
+## Обновить список
 
-## Установщик Windows x64
+Чтобы получить свежий список из подключённой ветки, выполните:
 
-Готовый EXE доступен в [Releases](https://github.com/Ba1Kerrr/CodexExtension/releases). Сборки веток доступны в [GitHub Actions](https://github.com/Ba1Kerrr/CodexExtension/actions/workflows/windows-exe.yml) как артефакт `CodexExtension-Windows-x64`.
+```powershell
+codex plugin marketplace upgrade codex-extension
+```
 
-Установщик включает Python и зависимости, создаёт ярлык и регистрирует MCP в локальной конфигурации Codex. Если уже работает монитор из исходников, завершите его перед запуском монитора из новой установки. Для переноса настроек скопируйте свои `connections.json` и `.env` в папку установки. Docker и драйвер ODBC для SQL Server устанавливаются отдельно.
+Для автообновления на Windows клонируйте репозиторий и запустите скрипт из его корня:
 
-Для локальной сборки установите Inno Setup 6 и Python 3.13 x64, затем запустите в PowerShell 7:
+```powershell
+git clone https://github.com/Ba1Kerrr/CodexExtension.git
+Set-Location CodexExtension
+.\catalog\Connect-Catalog.ps1 -Branch main -EnableAutoSync
+```
+
+Скрипт добавляет источник и задачу для текущего пользователя. Задача обновляет список при входе в Windows и каждый день в 09:00. Чтобы убрать её, выполните `.\catalog\Connect-Catalog.ps1 -DisableAutoSync`.
+
+## Добавить плагин
+
+1. Создайте `plugins/<id>/plugin.json` в ветке от `dev`. Укажите `name`, `version` и `description`. Имя пакета должно совпадать с именем папки, например `my-plugin`.
+2. Добавьте содержимое плагина. Например, для рабочего сценария создайте `skills/<id>/SKILL.md`. Описание и название карточки можно указать в `extensions.com.openai.interface`. Готовый пример лежит в [plugins/plugin-workbench](plugins/plugin-workbench).
+3. Пересоберите манифест и проверьте, что плагин появился в локальном списке. Затем откройте pull request в `dev`.
+
+```powershell
+python catalog/build.py
+codex plugin marketplace add .
+codex plugin list --marketplace codex-extension --available --json
+```
+
+GitHub Actions проверяет структуру пакетов в pull request. После изменений в `dev` или `main` workflow [Codex marketplace](.github/workflows/catalog.yml) пересобирает и при необходимости обновляет `.agents/plugins/marketplace.json`. [Руководство по пакетам](docs/plugins.md)
+
+## Сборка установщика
+
+Для локальной сборки нужны PowerShell 7, Python 3.13 x64 и Inno Setup 6:
 
 ```powershell
 .\build\Build-Windows.ps1 -Python python
 ```
 
-Результат сборки появится в папке `dist`.
+Готовый EXE появится в папке `dist`. Workflow [Windows installer](.github/workflows/windows-exe.yml) проверяет установку на Windows и публикует EXE в Releases при сборке версионного тега.
 
-## Windows Host MCP
+## Лицензия
 
-Плагин добавляет инструкцию для работы с PowerShell, CMD, Docker и локальными БД. Для регистрации самого MCP-сервера клонируйте репозиторий в постоянную папку и запустите установщик из PowerShell 7:
-
-```powershell
-git clone --branch dev https://github.com/Ba1Kerrr/CodexExtension.git
-Set-Location CodexExtension
-.\plugins\windows-host-mcp\Install.ps1
-```
-
-Подробности и настройка профилей БД описаны в [документации Windows Host MCP](plugins/windows-host-mcp/README.md).
+[MIT](LICENSE).
