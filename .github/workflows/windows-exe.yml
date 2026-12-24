@@ -1,0 +1,70 @@
+name: Windows installer
+
+on:
+  push:
+    branches: [main, dev]
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+          architecture: x64
+      - name: Install Inno Setup
+        run: choco install innosetup -y --no-progress
+      - name: Build installer
+        shell: pwsh
+        run: |
+          $version = '0.1.0'
+          if ($env:GITHUB_REF_TYPE -eq 'tag') { $version = $env:GITHUB_REF_NAME.Substring(1) }
+          ./build/Build-Windows.ps1 -Version $version
+      - name: Smoke test installed build
+        shell: pwsh
+        run: |
+          $env:CODEX_HOME = Join-Path $env:RUNNER_TEMP 'codex-smoke'
+          $target = Join-Path $env:RUNNER_TEMP 'Host MCP Smoke'
+          $setup = Start-Process ./dist/CodexExtension-Windows-x64-Setup.exe -ArgumentList @(
+            '/VERYSILENT', '/SUPPRESSMSGBOXES', '/NORESTART', ('/DIR="' + $target + '"')
+          ) -PassThru -Wait
+          if ($setup.ExitCode -ne 0) { throw "Installer exit code: $($setup.ExitCode)" }
+          & (Join-Path $target '.venv/Scripts/python.exe') (Join-Path $target 'launcher.py') --help
+          if ($LASTEXITCODE) { throw 'Installed launcher failed to load.' }
+          if (!(Test-Path -LiteralPath (Join-Path $env:CODEX_HOME 'config.toml'))) {
+            throw 'MCP configuration was not installed.'
+          }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CodexExtension-Windows-x64
+          path: dist/CodexExtension-Windows-x64-Setup.exe
+          if-no-files-found: error
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: CodexExtension-Windows-x64
+          path: dist
+      - name: Publish installer
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          asset=dist/CodexExtension-Windows-x64-Setup.exe
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "$asset" --clobber
+          else
+            gh release create "$GITHUB_REF_NAME" "$asset" --verify-tag --generate-notes
+          fi

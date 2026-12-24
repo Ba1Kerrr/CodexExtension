@@ -1,5 +1,6 @@
 import argparse
 import os
+import re
 import secrets
 import shutil
 import tempfile
@@ -20,10 +21,28 @@ def write_once(path, text):
         pass
 
 
+def codex_config_path():
+    return Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex") / "config.toml"
+
+
+def existing_token():
+    config = codex_config_path()
+    if not config.is_file():
+        return None
+    entry = tomllib.loads(config.read_text(encoding="utf-8-sig")).get(
+        "mcp_servers", {}).get("windows_host", {})
+    if entry.get("url") == URL:
+        authorization = entry.get("http_headers", {}).get("Authorization", "")
+        match = re.fullmatch(r"Bearer ([a-zA-Z0-9_-]{32,})", authorization)
+        if match:
+            return match[1]
+    return None
+
+
 def register(snippet, entry):
-    directory = Path(os.environ.get("CODEX_HOME") or Path.home() / ".codex")
+    file = codex_config_path()
+    directory = file.parent
     directory.mkdir(parents=True, exist_ok=True)
-    file = directory / "config.toml"
     content = file.read_text(encoding="utf-8-sig") if file.exists() else ""
     existing = tomllib.loads(content).get("mcp_servers", {}).get("windows_host")
     if existing is not None:
@@ -75,7 +94,9 @@ def main():
         target = ROOT / ("connections.json" if name == "connections" else ".env")
         write_once(target, source.read_text(encoding="utf-8"))
     path = ROOT / "local-token"
-    write_once(path, secrets.token_urlsafe(32) + "\n")
+    if not path.exists():
+        token = existing_token() if args.register else None
+        write_once(path, (token or secrets.token_urlsafe(32)) + "\n")
     token = path.read_text(encoding="ascii").strip()
     if not token or any(char not in "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-_" for char in token):
         raise ValueError("Invalid local-token file")
