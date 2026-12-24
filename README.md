@@ -2,13 +2,25 @@
 
 Каталог расширений для Codex. Стабильная ветка — `main`, ветка разработки — `dev`.
 
-## Подключить каталог
+## Каталог в Codex
 
 ```powershell
 codex plugin marketplace add Ba1Kerrr/CodexExtension --ref dev
 ```
 
-Перезапустите приложение и выберите источник `codex-extension` в разделе Plugins. Манифест каталога находится в `.agents/plugins/marketplace.json`.
+Перезапустите приложение и выберите источник `codex-extension` в разделе Plugins. В каталоге доступны Windows Host MCP и Plugin Workbench. Чтобы обновить локальный список вручную, выполните `codex plugin marketplace upgrade codex-extension`.
+
+Для автообновления на Windows один раз выполните из корня репозитория:
+
+```powershell
+.\catalog\Connect-Catalog.ps1 -EnableAutoSync
+```
+
+Скрипт добавляет источник и задачу планировщика текущего пользователя. Обновление выполняется при входе в Windows и ежедневно в 09:00. Чтобы убрать задачу, используйте `-DisableAutoSync`. Параметр `-Branch main` подключает стабильную ветку после публикации каталога в ней.
+
+GitHub Actions пересобирает список после изменений в `plugins/` и публикует обновлённый манифест в той же ветке. Используются стандартные GitHub-раннеры публичного репозитория. Сайт, отдельный сервер и база данных для каталога не нужны. [Лимиты GitHub Actions](https://docs.github.com/en/actions/concepts/billing-and-usage)
+
+[Как добавить плагин](docs/plugins.md).
 
 ## Установщик Windows x64
 

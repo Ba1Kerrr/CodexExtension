@@ -2,6 +2,18 @@
   "name": "codex-extension",
   "plugins": [
     {
+      "name": "plugin-workbench",
+      "source": {
+        "source": "local",
+        "path": "./plugins/plugin-workbench"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Developer Tools"
+    },
+    {
       "name": "windows-host-mcp",
       "source": {
         "source": "local",
